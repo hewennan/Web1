@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thẩm Kế Tân Thôn - Đội Thành Viên</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        html { scroll-behavior: smooth; }
+
+        /* SPA Transition */
+        .page-section { 
+            display: none; 
+            opacity: 0; 
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out; 
+            width: 100%; 
+            min-height: 100vh;
+        }
+        .page-section.active { 
+            display: block; 
+            opacity: 1; 
+            transform: translateY(0);
+        }
+
+        /* Utilities */
+        .ripple-btn { position: relative; overflow: hidden; cursor: pointer; }
+        span.ripple { position: absolute; border-radius: 50%; transform: scale(0); animation: ripple 0.6s linear; background-color: rgba(255, 255, 255, 0.7); pointer-events: none; }
+        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.5); }
+        .img-zoom { transition: transform 0.5s ease; }
+        .img-zoom:hover { transform: scale(1.05); }
+
+        /* Image loading */
+        .img-loading { 
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Swap Animation */
+        .swap-container { position: relative; height: 500px; perspective: 1000px; cursor: pointer; }
+        .swap-img { position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto; width: 66.666%; height: 75%; object-fit: cover; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); border: 4px solid white; transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .swap-container:not(.swapped) #checkin-img-1 { transform: translate(-30px, -30px) scale(0.95); z-index: 10; filter: brightness(0.8); }
+        .swap-container:not(.swapped) #checkin-img-2 { transform: translate(30px, 30px) scale(1); z-index: 20; filter: brightness(1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+        
+        .swap-container.swapped #checkin-img-1 { transform: translate(30px, 30px) scale(1); z-index: 20; filter: brightness(1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+        .swap-container.swapped #checkin-img-2 { transform: translate(-30px, -30px) scale(0.95); z-index: 10; filter: brightness(0.8); }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        
+        /* Mobile menu */
+        .mobile-menu { 
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            height: 100vh;
+            background: white;
+            z-index: 100;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            padding: 80px 20px 20px;
+        }
+        .mobile-menu.active {
+            right: 0;
+        }
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 99;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Animation for hero */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        /* Team intro animation */
+        .team-card {
+            transition: all 0.3s ease;
+        }
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Custom styles for content */
+        .content-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .content-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+            border-left: 4px solid #f59e0b;
+            padding-left: 0.75rem;
+        }
+        
+        .sub-content-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem;
+            color: #374151;
+        }
+        
+        .content-list {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .content-list li {
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .language-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            min-width: 150px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .language-dropdown.active {
+            display: block;
+        }
+        
+        .language-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s;
+        }
+        
+        .language-option:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .language-option.active {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .flag-icon {
+            width: 20px;
+            height: 15px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        /* Myanmar font support */
+        .myanmar-font {
+            font-family: 'Nunito', 'Myanmar Text', 'Padauk', sans-serif !important;
+        }
+        .myanmar-font h1, .myanmar-font h2, .myanmar-font h3 {
+            font-family: 'Nunito', sans-serif !important;
+        }
+        
+        /* Footer note */
+        .footer-note {
+            text-align: center;
+            padding: 1rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- NAVIGATION -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer ripple-btn" onclick="navigateTo('home')">
+                    <i class="fa-solid fa-location-dot text-red-500 text-xl"></i>
+                    <span class="font-bold text-xl text-gray-800" data-i18n="site-title">Audit Village</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="navigateTo('home')" class="hover:text-orange-500 transition font-medium" data-i18n="nav-home">Trang chủ</button>
+                    <button onclick="handleSectionNavigation('intro')" class="hover:text-orange-500 transition font-medium" data-i18n="nav-intro">Giới thiệu</button>
+                    <button onclick="handleSectionNavigation('market')" class="hover:text-teal-500 transition font-medium" data-i18n="nav-market">Mua sắm</button>
+                    <button onclick="handleSectionNavigation('checkin')" class="hover:text-indigo-500 transition font-medium" data-i18n="nav-checkin">Check-in</button>
+                    
+                    <!-- Language Selector -->
+                    <div class="language-selector">
+                        <button class="ripple-btn bg-gray-100 text-gray-800 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-200 transition flex items-center gap-2" onclick="toggleLanguageDropdown()">
+                            <i class="fa-solid fa-globe"></i> 
+                            <span data-i18n="current-language">Tiếng Việt</span>
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="changeLanguage('vi')">
+                                <img src="https://flagcdn.com/w40/vn.png" class="flag-icon" alt="Vietnamese">
+                                <span>Tiếng Việt</span>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('zh')">
+                                <img src="https://flagcdn.com/w40/tw.png" class="flag-icon" alt="臺灣">
+                                <span>臺灣</span>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('my')">
+                                <img src="https://flagcdn.com/w40/mm.png" class="flag-icon" alt="Myanmar">
+                                <span>မြန်မာ</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="navigateTo('member-menu')" class="ripple-btn bg-gray-900 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-gray-700 transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i> <span data-i18n="nav-members">Thành viên</span>
+                    </button>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-gray-700 text-xl" onclick="toggleMobileMenu()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="flex flex-col space-y-6">
+            <button onclick="navigateTo('home'); toggleMobileMenu();" class="text-left text-lg font-medium hover:text-orange-500 transition" data-i18n="nav-home">Trang chủ</button>
+            <button onclick="handleSectionNavigation('intro'); toggleMobileMenu();" class="text-left text-lg font-medium hover:text-orange-500 transition" data-i18n="nav-intro">Giới thiệu</button>
+            <button onclick="handleSectionNavigation('market'); toggleMobileMenu();" class="text-left text-lg font-medium hover:text-teal-500 transition" data-i18n="nav-market">Mua sắm</button>
+            <button onclick="handleSectionNavigation('checkin'); toggleMobileMenu();" class="text-left text-lg font-medium hover:text-indigo-500 transition" data-i18n="nav-checkin">Check-in</button>
+            
+            <!-- Language Selector for Mobile -->
+            <div class="pt-4 border-t border-gray-200">
+                <p class="text-sm font-medium text-gray-500 mb-2" data-i18n="language">Ngôn ngữ</p>
+                <div class="flex flex-col space-y-3">
+                    <button class="text-left flex items-center gap-3" onclick="changeLanguage('vi'); toggleMobileMenu();">
+                        <img src="https://flagcdn.com/w40/vn.png" class="flag-icon" alt="Vietnamese">
+                        <span>Tiếng Việt</span>
+                    </button>
+                    <button class="text-left flex items-center gap-3" onclick="changeLanguage('zh'); toggleMobileMenu();">
+                        <img src="https://flagcdn.com/w40/tw.png" class="flag-icon" alt="臺灣">
+                        <span>臺灣</span>
+                    </button>
+                    <button class="text-left flex items-center gap-3 myanmar-font" onclick="changeLanguage('my'); toggleMobileMenu();">
+                        <img src="https://flagcdn.com/w40/mm.png" class="flag-icon" alt="Myanmar">
+                        <span>မြန်မာ</span>
+                    </button>
+                </div>
+            </div>
+            
+            <button onclick="navigateTo('member-menu'); toggleMobileMenu();" class="ripple-btn bg-gray-900 text-white px-5 py-3 rounded-full text-sm font-semibold hover:bg-gray-700 transition shadow-lg flex items-center gap-2">
+                <i class="fa-solid fa-users"></i> <span data-i18n="nav-members">Thành viên</span>
+            </button>
+        </div>
+    </div>
+
+    <main id="app-container">
+        <!-- HOME -->
+        <div id="home" class="page-section active">
+            <!-- HERO -->
+            <header class="relative h-screen flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <img 
+                        src="https://i.ibb.co/yG5WVmG/1762871298987.jpg"
+                        alt="Thẩm Kế Tân Thôn - Hero Image" 
+                        class="w-full h-full object-cover img-zoom"
+                        onerror="this.style.display='none';"
+                    >
+                    <div class="absolute inset-0 bg-black/40"></div>
+                </div>
+                <div class="relative z-10 text-center px-4 max-w-4xl mx-auto animate-fade-in-up">
+                    <span class="inline-block py-1 px-4 rounded-full bg-yellow-400 text-yellow-900 text-xs font-bold mb-6 shadow-lg uppercase tracking-widest" data-i18n="hero-tagline">Taichung Travel</span>
+                    <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 drop-shadow-xl" data-i18n="hero-title">Thẩm Kế Tân Thôn<span class="block text-2xl md:text-3xl font-normal mt-4 text-gray-100 font-sans">Shenji New Village</span></h1>
+                    <button onclick="navigateTo('member-menu')" class="ripple-btn bg-white text-gray-900 px-10 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition shadow-2xl flex items-center gap-3 mx-auto transform hover:scale-105">
+                        <span data-i18n="hero-button">Thành viên</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                
+                <!-- Scroll indicator -->
+                <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10">
+                    <div class="animate-bounce">
+                        <i class="fa-solid fa-chevron-down text-white text-2xl"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- A: GIỚI THIỆU -->
+            <section id="intro" class="py-24 bg-orange-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                        <div class="order-2 md:order-1">
+                            <span class="text-orange-600 font-bold tracking-widest uppercase text-xs mb-2 block" data-i18n="intro-section">Phần A</span>
+                            <h2 class="text-4xl font-bold text-gray-900 mb-6" data-i18n="intro-title">Lịch sử & Hồi sinh</h2>
+                            <p class="text-gray-600 text-lg leading-relaxed mb-6" data-i18n="intro-p1">Khu nhà ở công chức cũ (1969) với kiến trúc gạch đỏ đặc trưng, nay đã trở thành biểu tượng văn hóa sáng tạo của Đài Trung.</p>
+                            <p class="text-gray-600 text-lg leading-relaxed mb-6" data-i18n="intro-p2">Thẩm Kế Tân Thôn (審計新村) từng là khu nhà ở cho nhân viên chính phủ tỉnh Đài Loan, được xây dựng vào năm 1969. Sau nhiều năm bị bỏ hoang, nó đã được hồi sinh thành một điểm đến văn hóa sáng tạo với các cửa hàng độc đáo, quán cà phê và không gian nghệ thuật.</p>
+                            <div class="mt-8">
+                                <iframe width="100%" height="315" src="https://www.youtube.com/embed/FYcfYqKAprE" title="Giới thiệu Shenji New Village" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                        <div class="order-1 md:order-2 relative overflow-hidden rounded-2xl shadow-2xl h-96">
+                            <img 
+                                src="https://i.ibb.co/84Pwc9R7/1762871300312.jpg" 
+                                class="w-full h-full object-cover img-zoom"
+                                alt="Kiến trúc cũ Thẩm Kế Tân Thôn"
+                                onerror="this.style.display='none';"
+                            >
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- B: MUA SẮM -->
+            <section id="market" class="py-24 bg-teal-50">
+                <div class="max-w-7xl mx-auto px-4 text-center mb-16">
+                    <span class="text-teal-600 font-bold tracking-widest uppercase text-xs mb-2 block" data-i18n="market-section">Phần B</span>
+                    <h2 class="text-4xl font-bold text-gray-900" data-i18n="market-title">Khu Phố Sáng Tạo</h2>
+                    <p class="text-gray-600 mt-4 max-w-2xl mx-auto" data-i18n="market-subtitle">Khám phá những cửa hàng độc đáo và sáng tạo tại Thẩm Kế Tân Thôn</p>
+                </div>
+                <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 team-card">
+                        <div class="h-56 overflow-hidden">
+                            <img 
+                                src="https://i.ibb.co/cczDVC1M/1762871299033.jpg" 
+                                class="w-full h-full object-cover img-zoom"
+                                alt="Cửa hàng thủ công tại Thẩm Kế Tân Thôn"
+                                onerror="this.style.display='none';"
+                            >
+                        </div>
+                        <div class="p-8">
+                            <h3 class="text-xl font-bold mb-2" data-i18n="shop-title">Đồ Thủ Công</h3>
+                            <p class="text-gray-600 text-sm mb-4" data-i18n="shop-desc">Không gian trưng bày ấm cúng với các sản phẩm thủ công độc đáo.</p>
+                            <span class="inline-block bg-teal-100 text-teal-800 text-xs px-3 py-1 rounded-full" data-i18n="shop-tag">Nghệ thuật</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 team-card">
+                        <div class="h-56 overflow-hidden">
+                            <img 
+                                src="https://i.ibb.co/XrWK62yq/1762871299057.jpg" 
+                                class="w-full h-full object-cover img-zoom"
+                                alt="Days Eye Coffee tại Thẩm Kế Tân Thôn"
+                            >
+                        </div>
+                        <div class="p-8">
+                            <h3 class="text-xl font-bold mb-2">Days Eye Coffee</h3>
+                            <p class="text-gray-600 text-sm mb-4" data-i18n="cafe-desc">Điểm check-in cafe nổi tiếng với không gian hiện đại và đồ uống chất lượng.</p>
+                            <span class="inline-block bg-teal-100 text-teal-800 text-xs px-3 py-1 rounded-full" data-i18n="cafe-tag">咖啡館</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 team-card">
+                        <div class="h-56 overflow-hidden">
+                            <img 
+                                src="https://i.ibb.co/mFYf7rQs/1.jpg"
+                                class="w-full h-full object-cover img-zoom"
+                                alt="Chợ phiên tại Thẩm Kế Tân Thôn"
+                            >
+                        </div>
+                        <div class="p-8">
+                            <h3 class="text-xl font-bold mb-2" data-i18n="marketplace-title">Chợ Phiên</h3>
+                            <p class="text-gray-600 text-sm mb-4" data-i18n="marketplace-desc">Sôi động vào mỗi cuối tuần với các gian hàng đa dạng và sản phẩm địa phương.</p>
+                            <span class="inline-block bg-teal-100 text-teal-800 text-xs px-3 py-1 rounded-full" data-i18n="marketplace-tag">Chợ</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- C: CHECK-IN (Interactive) -->
+            <section id="checkin" class="py-24 bg-indigo-50">
+                <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div id="checkin-container" class="swap-container" onclick="toggleSwap()" title="Click để đổi">
+                        <!-- Ảnh 1: Cảnh ngày -->
+                        <img 
+                            id="checkin-img-1" 
+                            src="https://i.ibb.co/0pnMYc25/20221028232337-69.jpg"
+                            class="swap-img"
+                            alt="Cảnh ngày tại Thẩm Kế Tân Thôn"
+                        >
+                        <!-- Ảnh 2: Cảnh đêm -->
+                        <img 
+                            id="checkin-img-2" 
+                            src="https://i.ibb.co/BmqgxWG/FB-IMG-1762885246322.jpg"
+                            class="swap-img"
+                            alt="Cảnh đêm tại Thẩm Kế Tân Thôn"
+                        >
+                    </div>
+                    <div>
+                        <span class="text-indigo-600 font-bold tracking-widest uppercase text-xs mb-2 block" data-i18n="checkin-section">Phần C</span>
+                        <h2 class="text-4xl font-bold text-gray-900 mb-6" data-i18n="checkin-title">Góc Sống Ảo</h2>
+                        <p class="text-gray-600 mb-6" data-i18n="checkin-p1">Thẩm Kế Tân Thôn là điểm đến lý tưởng cho những ai yêu thích chụp ảnh với kiến trúc độc đáo và không gian sáng tạo.</p>
+                        <ul class="space-y-6">
+                            <li class="flex items-start">
+                                <div class="bg-indigo-100 text-indigo-600 w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0 mr-4">1</div>
+                                <div>
+                                    <h4 class="font-bold text-lg" data-i18n="checkin-item1-title">Ngày & Đêm</h4>
+                                    <p class="text-gray-600 text-sm" data-i18n="checkin-item1-desc">Vẻ đẹp thay đổi ngoạn mục khi đèn lên, tạo nên hai không gian hoàn toàn khác biệt.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="bg-indigo-100 text-indigo-600 w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0 mr-4">2</div>
+                                <div>
+                                    <h4 class="font-bold text-lg" data-i18n="checkin-item2-title">Kiến trúc</h4>
+                                    <p class="text-gray-600 text-sm" data-i18n="checkin-item2-desc">Sự hòa quyện giữa gạch cũ và ánh sáng hiện đại tạo nên không gian sống ảo độc đáo.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="bg-indigo-100 text-indigo-600 w-10 h-10 rounded-full flex items-center justify-center font-bold flex-shrink-0 mr-4">3</div>
+                                <div>
+                                    <h4 class="font-bold text-lg" data-i18n="checkin-item3-title">Góc chụp</h4>
+                                    <p class="text-gray-600 text-sm" data-i18n="checkin-item3-desc">Nhiều góc chụp sáng tạo từ cầu thang, cửa sổ đến các không gian mở.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tips" class="py-24 bg-yellow-50">
+                <div class="max-w-4xl mx-auto px-4">
+                    <div class="glass-card p-10 rounded-3xl shadow-xl text-center">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-8" data-i18n="tips-title">Thông Tin Cần Biết</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                            <div class="bg-white/50 p-6 rounded-xl">
+                                <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-clock text-yellow-600"></i>
+                                </div>
+                                <h4 class="font-bold mb-2" data-i18n="hours-title">Giờ mở cửa</h4>
+                                <p class="text-sm text-gray-600" data-i18n="hours-desc">Khu vực: Tự do<br>Cửa hàng: 11:00 - 19:00</p>
+                            </div>
+                            <div class="bg-white/50 p-6 rounded-xl">
+                                <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-bus text-yellow-600"></i>
+                                </div>
+                                <h4 class="font-bold mb-2" data-i18n="transport-title">Xe buýt</h4>
+                                <p class="text-sm text-gray-600" data-i18n="transport-desc">Tuyến số 5, 51<br>Từ ga Đài Trung</p>
+                            </div>
+                            <div class="bg-white/50 p-6 rounded-xl">
+                                <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-location-dot text-yellow-600"></i>
+                                </div>
+                                <h4 class="font-bold mb-2" data-i18n="address-title">Địa chỉ</h4>
+                                <p class="text-sm text-gray-600" data-i18n="address-desc">West District, Taichung City, Taiwan</p>
+                            </div>
+                        </div>
+                        <div class="mt-8">
+                            <h4 class="font-bold mb-4 text-center" data-i18n="map-title">Bản đồ vị trí</h4>
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3640.064!2d120.6724729!3d24.140597!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x34693d7f7b7b7b7b%3A0x7b7b7b7b7b7b7b7b!2sShenji%20New%20Village!5e0!3m2!1sen!2sus!4v1699999999999" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FOOTER NOTE INSIDE HOME -->
+            <div class="footer-note">
+                <p>🇻🇳Phụ đề dùng Google để dịch lên có thể không khớp🇻🇳</p>
+                <p>🇹🇼用Google翻譯的字幕可能不準確🇹🇼</p>
+                <p>🇲🇲Google နဲ့ ဘာသာပြန်ထားတဲ့ စာတန်းထိုးတွေက မကိုက်ညီနိုင်ပါဘူး။🇲🇲</p>
+            </div>
+        </div>
+
+        <!-- MEMBER MENU -->
+        <div id="member-menu" class="page-section bg-gray-100 min-h-screen pt-20 flex flex-col justify-center items-center">
+            <div class="max-w-7xl w-full px-4 py-12">
+                <h2 class="text-5xl font-bold text-gray-800 mb-4 text-center" data-i18n="members-title">Đội Thành Viên</h2>
+                <p class="text-gray-600 text-center mb-16 max-w-2xl mx-auto" data-i18n="members-subtitle">Cùng nhau khám phá và chia sẻ về Thẩm Kế Tân Thôn, điểm đến văn hóa sáng tạo tại Đài Trung.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- 何文南 - Capibara -->
+                    <div onclick="navigateTo('member-河文南')" class="ripple-btn bg-white rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition border-b-8 border-yellow-500 text-center team-card">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-2 border-yellow-500">
+                            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Capybara_%28Hydrochoerus_hydrochaeris%29.JPG/800px-Capybara_%28Hydrochoerus_hydrochaeris%29.JPG" class="w-full h-full object-cover" alt="Avatar của 何文南 - Capibara" onerror="this.src='https://via.placeholder.com/128?text=Capibara';">
+                        </div>
+                        <h3 class="text-2xl font-bold">何文南</h3>
+                        <p class="text-gray-600 text-sm" data-i18n="河文南-role">Người tạo trang</p>
+                    </div>
+                    <!-- 黄金福 - Mèo -->
+                    <div onclick="navigateTo('member-黄金福')" class="ripple-btn bg-white rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition border-b-8 border-green-600 text-center team-card">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-2 border-green-600">
+                            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Kittyply_edit1.jpg/800px-Kittyply_edit1.jpg" class="w-full h-full object-cover" alt="Avatar của 黄金福 - Mèo" onerror="this.src='https://via.placeholder.com/128?text=Meo';">
+                        </div>
+                        <h3 class="text-2xl font-bold">黄金福</h3>
+                        <p class="text-gray-600 text-sm" data-i18n="黄金福-role">Hoàn thiện nội dung</p>
+                    </div>
+                    <!-- 裴孟南 - Capibara -->
+                    <div onclick="navigateTo('member-裴孟南')" class="ripple-btn bg-white rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition border-b-8 border-blue-600 text-center team-card">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-2 border-blue-600">
+                            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Capybara_closeup.jpg/800px-Capybara_closeup.jpg" class="w-full h-full object-cover" alt="Avatar của 裴孟南 - Capibara" onerror="this.src='https://via.placeholder.com/128?text=Capibara';">
+                        </div>
+                        <h3 class="text-2xl font-bold">裴孟南</h3>
+                        <p class="text-gray-600 text-sm" data-i18n="裴孟南-role">Người thuyết trình</p>
+                    </div>
+                    <!-- 石草薇 - Mèo -->
+                    <div onclick="navigateTo('member-na')" class="ripple-btn bg-white rounded-3xl p-8 shadow-lg hover:-translate-y-2 transition border-b-8 border-orange-500 text-center team-card">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-2 border-orange-500">
+                            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg/800px-Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg" class="w-full h-full object-cover" alt="Avatar của 石草薇 - Mèo" onerror="this.src='https://via.placeholder.com/128?text=Meo';">
+                        </div>
+                        <h3 class="text-2xl font-bold">石草薇</h3>
+                        <p class="text-gray-600 text-sm" data-i18n="na-role">Có những gì lưu ý</p>
+                    </div>
+                </div>
+                
+                <!-- Team Introduction -->
+                <div class="mt-20 bg-white rounded-3xl p-8 shadow-lg">
+                    <h3 class="text-3xl font-bold text-gray-800 mb-6 text-center" data-i18n="team-intro-title">Về Nhóm Thành Viên</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-gray-600 mb-4" data-i18n="team-intro-p1">Nhóm chúng tôi gồm 4 thành viên, mỗi người đảm nhận một phần nội dung khác nhau để giới thiệu toàn diện về Thẩm Kế Tân Thôn - điểm đến văn hóa sáng tạo nổi tiếng tại Đài Trung.</p>
+                            <p class="text-gray-600" data-i18n="team-intro-p2">Cùng nhau, chúng tôi khám phá và chia sẻ về lịch sử, kiến trúc, văn hóa và trải nghiệm du lịch tại địa điểm độc đáo này.</p>
+                        </div>
+                        <div class="flex justify-center">
+                            <img 
+                                loading="lazy"
+                                src="https://i.ibb.co/8nDnnfss/images-2.jpg"
+                                class="w-full h-full object-cover img-zoom"
+                                alt="Nhóm thành viên tại Thẩm Kế Tân Thôn"
+                                onerror="this.src='https://picsum.photos/800/600'; this.onerror=null;"
+                            >
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Form Liên hệ -->
+                <div class="mt-20 bg-white rounded-3xl p-8 shadow-lg">
+                    <h3 class="text-3xl font-bold text-gray-800 mb-6 text-center" data-i18n="contact-title">Liên hệ với chúng tôi</h3>
+                    <form action="https://formspree.io/f/your-form-id" method="POST">
+                        <input type="email" name="email" placeholder="namksbg@gmail.com" class="w-full p-4 mb-4 border rounded-lg" required>
+                        <textarea name="message" placeholder="Tin nhắn" class="w-full p-4 mb-4 border rounded-lg" rows="4" required></textarea>
+                        <button type="submit" class="ripple-btn bg-gray-900 text-white px-6 py-3 rounded-full font-semibold hover:bg-gray-700 transition">Gửi</button>
+                    </form>
+                </div>
+                
+                <button onclick="navigateTo('home')" class="mt-16 text-gray-500 hover:text-gray-800 flex items-center justify-center mx-auto">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> <span data-i18n="back-home">Quay về trang chủ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- MEMBER PAGES -->
+        <div id="member-河文南" class="page-section bg-yellow-50 min-h-screen pt-24 pb-12">
+            <div class="max-w-6xl mx-auto px-4">
+                <button onclick="navigateTo('member-menu')" class="mb-8 bg-white px-6 py-2 rounded-full shadow font-bold text-yellow-600 flex items-center">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> <span data-i18n="back">Quay lại</span>
+                </button>
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+                    <div class="md:flex">
+                        <div class="md:w-1/3 bg-yellow-100 p-8 flex flex-col items-center justify-center">
+                            <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-yellow-500 mb-6">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Capybara_%28Hydrochoerus_hydrochaeris%29.JPG/800px-Capybara_%28Hydrochoerus_hydrochaeris%29.JPG" class="w-full h-full object-cover" alt="Avatar lớn của 何文南 - Capibara" onerror="this.src='https://via.placeholder.com/192?text=Capibara';">
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">何文南</h2>
+                            <p class="text-yellow-600 font-bold text-lg mb-4" data-i18n="member">Thành viên</p>
+                            <div class="bg-yellow-500 text-white px-4 py-2 rounded-full text-sm font-bold" data-i18n="河文南-role">Người tạo trang</div>
+                        </div>
+                        <div class="md:w-2/3 p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6" data-i18n="河文南-title">Người tạo trang</h3>
+                            
+                            <div class="content-section">
+                                <div class="content-title" data-i18n="creator-title">Giới thiệu về người tạo trang</div>
+                                <p class="text-gray-600 mb-4" data-i18n="creator-desc">Trang web này được tạo bởi 何文南, với mục đích giới thiệu về Thẩm Kế Tân Thôn. Trang hỗ trợ đa ngôn ngữ và các tính năng tương tác để mang đến trải nghiệm tốt nhất cho người dùng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 黄金福 -->
+        <div id="member-黄金福" class="page-section bg-green-50 min-h-screen pt-24 pb-12">
+            <div class="max-w-6xl mx-auto px-4">
+                <button onclick="navigateTo('member-menu')" class="mb-8 bg-white px-6 py-2 rounded-full shadow font-bold text-green-600 flex items-center">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> <span data-i18n="back">Quay lại</span>
+                </button>
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+                    <div class="md:flex">
+                        <div class="md:w-1/3 bg-green-100 p-8 flex flex-col items-center justify-center">
+                            <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-green-500 mb-6">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Kittyply_edit1.jpg/800px-Kittyply_edit1.jpg" class="w-full h-full object-cover" alt="Avatar lớn của 黄金福 - Mèo" onerror="this.src='https://via.placeholder.com/192?text=Meo';">
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">黄金福</h2>
+                            <p class="text-green-600 font-bold text-lg mb-4" data-i18n="member">Thành viên</p>
+                            <div class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-bold" data-i18n="黄金福-role">Hoàn thiện nội dung</div>
+                        </div>
+                        <div class="md:w-2/3 p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6" data-i18n="黄金福-title">Hoàn thiện nội dung</h3>
+                            
+                            <div class="content-section">
+                                <div class="content-title" data-i18n="completer-title">Giới thiệu về người hoàn thiện nội dung</div>
+                                <p class="text-gray-600 mb-4" data-i18n="completer-desc">黄金福 chịu trách nhiệm hoàn thiện nội dung cho trang web, đảm bảo thông tin về Thẩm Kế Tân Thôn được trình bày chính xác, hấp dẫn và đầy đủ, tập trung vào lịch sử, mua sắm và check-in để mang đến trải nghiệm toàn diện cho người dùng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 裴孟南 -->
+        <div id="member-裴孟南" class="page-section bg-blue-50 min-h-screen pt-24 pb-12">
+            <div class="max-w-6xl mx-auto px-4">
+                <button onclick="navigateTo('member-menu')" class="mb-8 bg-white px-6 py-2 rounded-full shadow font-bold text-blue-600 flex items-center">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> <span data-i18n="back">Quay lại</span>
+                </button>
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+                    <div class="md:flex">
+                        <div class="md:w-1/3 bg-blue-100 p-8 flex flex-col items-center justify-center">
+                            <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-blue-500 mb-6">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Capybara_closeup.jpg/800px-Capybara_closeup.jpg" class="w-full h-full object-cover" alt="Avatar lớn của 裴孟南 - Capibara" onerror="this.src='https://via.placeholder.com/192?text=Capibara';">
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">裴孟南</h2>
+                            <p class="text-blue-600 font-bold text-lg mb-4" data-i18n="member">Thành viên</p>
+                            <div class="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-bold" data-i18n="裴孟南-role">Người thuyết trình</div>
+                        </div>
+                        <div class="md:w-2/3 p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6" data-i18n="裴孟南-title">Người thuyết trình</h3>
+                            
+                            <div class="content-section">
+                                <div class="content-title" data-i18n="presenter-title">Giới thiệu về người thuyết trình</div>
+                                <p class="text-gray-600 mb-4" data-i18n="presenter-desc">裴孟南 là người thuyết trình chính của dự án, chịu trách nhiệm giới thiệu tổng quan về Thẩm Kế Tân Thôn, bao gồm lịch sử, các hoạt động sáng tạo và trải nghiệm du lịch, nhằm truyền tải thông tin một cách sinh động và thuyết phục đến khán giả.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 石草薇 -->
+        <div id="member-na" class="page-section bg-orange-50 min-h-screen pt-24 pb-12">
+            <div class="max-w-6xl mx-auto px-4">
+                <button onclick="navigateTo('member-menu')" class="mb-8 bg-white px-6 py-2 rounded-full shadow font-bold text-orange-600 flex items-center">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> <span data-i18n="back">Quay lại</span>
+                </button>
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+                    <div class="md:flex">
+                        <div class="md:w-1/3 bg-orange-100 p-8 flex flex-col items-center justify-center">
+                            <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-orange-500 mb-6">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg/800px-Orange_tabby_cat_sitting_on_fallen_leaves-Hisashi-01A.jpg" class="w-full h-full object-cover" alt="Avatar lớn của 石草薇 - Mèo" onerror="this.src='https://via.placeholder.com/192?text=Meo';">
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">石草薇</h2>
+                            <p class="text-orange-600 font-bold text-lg mb-4" data-i18n="member">Thành viên</p>
+                            <div class="bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-bold" data-i18n="na-role">Có những gì lưu ý</div>
+                        </div>
+                        <div class="md:w-2/3 p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6" data-i18n="na-title">Các hoạt động có thể làm</h3>
+                            
+                            <div class="content-section">
+                                <div class="content-title" data-i18n="activities-section-title">Các hoạt động có thể làm</div>
+                                
+                                <div class="sub-content-title" data-i18n="shops-activity-title">Dạo các cửa hàng đặc trưng</div>
+                                <ul class="content-list">
+                                    <li data-i18n="shops-activity-desc">Từ từ bước vào từng cửa hàng, xem các sản phẩm thủ công, văn phòng phẩm sáng tạo, cây cảnh, đồ cổ điển.</li>
+                                </ul>
+                                
+                                <div class="sub-content-title" data-i18n="coffee-activity-title">Uống cà phê / Ăn nhẹ nghỉ ngơi</div>
+                                <ul class="content-list">
+                                    <li data-i18n="coffee-activity-desc">Mệt mỏi thì vào quán cà phê hoặc cửa hàng ăn nhẹ, gọi một ly cà phê pha tay, ăn bánh ngọt, tận hưởng không khí văn hóa trẻ trung.</li>
+                                </ul>
+                                
+                                <div class="sub-content-title" data-i18n="photo-activity-title">Chụp ảnh check-in</div>
+                                <ul class="content-list">
+                                    <li data-i18n="photo-activity-desc">Khu vực giữ lại nhiều kiến trúc ký túc xá cũ + thiết bị văn hóa sáng tạo, là điểm chụp ảnh phổ biến.</li>
+                                </ul>
+                                
+                                <div class="sub-content-title" data-i18n="market-activity-title">Hoạt động chợ cuối tuần</div>
+                                <ul class="content-list">
+                                    <li data-i18n="market-activity-desc">Vào cuối tuần, trong ngõ hẻm có quầy hàng, mua sản phẩm thủ công, đồ ăn vặt, phụ kiện sáng tạo, có thể có biểu diễn đường phố.</li>
+                                </ul>
+                                
+                                <div class="sub-content-title" data-i18n="gathering-activity-title">Phù hợp cho tụ họp bạn bè, chậm rãi</div>
+                                <ul class="content-list">
+                                    <li data-i18n="gathering-activity-desc">Không khí thoải mái, không vội vã, phù hợp hẹn bạn bè cùng đi dạo, trò chuyện, chụp ảnh, uống đồ.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white py-8 mt-12 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-gray-600 mb-4 text-center">© 2025 Thẩm Kế Tân Thôn. All rights reserved.</p>
+            <div class="flex justify-center space-x-4">
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https://your-site.com" target="_blank" class="text-blue-600 hover:text-blue-800"><i class="fa-brands fa-facebook text-2xl"></i></a>
+                <a href="https://twitter.com/intent/tweet?url=https://your-site.com&text=Khám phá Thẩm Kế Tân Thôn" target="_blank" class="text-blue-400 hover:text-blue-600"><i class="fa-brands fa-twitter text-2xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentPage = 'home';
+        let currentLanguage = 'vi';
+        
+        // Translations
+        const translations = {
+            'vi': {
+                'site-title': 'Audit Village',
+                'nav-home': 'Trang chủ',
+                'nav-intro': 'Giới thiệu',
+                'nav-market': 'Mua sắm',
+                'nav-checkin': 'Check-in',
+                'nav-members': 'Thành viên',
+                'current-language': 'Tiếng Việt',
+                'language': 'Ngôn ngữ',
+                'hero-tagline': 'Taichung Travel',
+                'hero-title': 'Thẩm Kế Tân Thôn',
+                'hero-button': 'Thành viên',
+                'intro-section': 'Phần A',
+                'intro-title': 'Lịch sử & Hồi sinh',
+                'intro-p1': 'Khu nhà ở công chức cũ (1969) với kiến trúc gạch đỏ đặc trưng, nay đã trở thành biểu tượng văn hóa sáng tạo của Đài Trung.',
+                'intro-p2': 'Thẩm Kế Tân Thôn (審計新村) từng là khu nhà ở cho nhân viên chính phủ tỉnh Đài Loan, được xây dựng vào năm 1969. Sau nhiều năm bị bỏ hoang, nó đã được hồi sinh thành một điểm đến văn hóa sáng tạo với các cửa hàng độc đáo, quán cà phê và không gian nghệ thuật.',
+                'market-section': 'Phần B',
+                'market-title': 'Khu Phố Sáng Tạo',
+                'market-subtitle': 'Khám phá những cửa hàng độc đáo và sáng tạo tại Thẩm Kế Tân Thôn',
+                'shop-title': 'Đồ Thủ Công',
+                'shop-desc': 'Không gian trưng bày ấm cúng với các sản phẩm thủ công độc đáo.',
+                'shop-tag': 'Nghệ thuật',
+                'cafe-desc': 'Điểm check-in cafe nổi tiếng với không gian hiện đại và đồ uống chất lượng.',
+                'cafe-tag': '咖啡館',
+                'marketplace-title': 'Chợ Phiên',
+                'marketplace-desc': 'Sôi động vào mỗi cuối tuần với các gian hàng đa dạng và sản phẩm địa phương.',
+                'marketplace-tag': 'Chợ',
+                'checkin-section': 'Phần C',
+                'checkin-title': 'Góc Sống Ảo',
+                'checkin-p1': 'Thẩm Kế Tân Thôn là điểm đến lý tưởng cho những ai yêu thích chụp ảnh với kiến trúc độc đáo và không gian sáng tạo.',
+                'checkin-item1-title': 'Ngày & Đêm',
+                'checkin-item1-desc': 'Vẻ đẹp thay đổi ngoạn mục khi đèn lên, tạo nên hai không gian hoàn toàn khác biệt.',
+                'checkin-item2-title': 'Kiến trúc',
+                'checkin-item2-desc': 'Sự hòa quyện giữa gạch cũ và ánh sáng hiện đại tạo nên không gian sống ảo độc đáo.',
+                'checkin-item3-title': 'Góc chụp',
+                'checkin-item3-desc': 'Nhiều góc chụp sáng tạo từ cầu thang, cửa sổ đến các không gian mở.',
+                'tips-title': 'Thông Tin Cần Biết',
+                'hours-title': 'Giờ mở cửa',
+                'hours-desc': 'Khu vực: Tự do<br>Cửa hàng: 11:00 - 19:00',
+                'transport-title': 'Xe buýt',
+                'transport-desc': 'Tuyến số 5, 51<br>Từ ga Đài Trung',
+                'address-title': 'Địa chỉ',
+                'address-desc': 'West District, Taichung City, Taiwan',
+                'map-title': 'Bản đồ vị trí',
+                'members-title': 'Đội Thành Viên',
+                'members-subtitle': 'Cùng nhau khám phá và chia sẻ về Thẩm Kế Tân Thôn, điểm đến văn hóa sáng tạo tại Đài Trung.',
+                '河文南-role': 'Người tạo trang',
+                '黄金福-role': 'Hoàn thiện nội dung',
+                '裴孟南-role': 'Người thuyết trình',
+                'na-role': 'Có những gì lưu ý',
+                'team-intro-title': 'Về Nhóm Thành Viên',
+                'team-intro-p1': 'Nhóm chúng tôi gồm 4 thành viên, mỗi người đảm nhận một phần nội dung khác nhau để giới thiệu toàn diện về Thẩm Kế Tân Thôn - điểm đến văn hóa sáng tạo nổi tiếng tại Đài Trung.',
+                'team-intro-p2': 'Cùng nhau, chúng tôi khám phá và chia sẻ về lịch sử, kiến trúc, văn hóa và trải nghiệm du lịch tại địa điểm độc đáo này.',
+                'contact-title': 'Liên hệ với chúng tôi',
+                'back-home': 'Quay về trang chủ',
+                'back': 'Quay lại',
+                'member': 'Thành viên',
+                '河文南-title': 'Người tạo trang',
+                'creator-title': 'Giới thiệu về người tạo trang',
+                'creator-desc': 'Trang web này được tạo bởi 何文南, với mục đích giới thiệu về Thẩm Kế Tân Thôn. Trang hỗ trợ đa ngôn ngữ và các tính năng tương tác để mang đến trải nghiệm tốt nhất cho người dùng.',
+                '黄金福-title': 'Hoàn thiện nội dung',
+                'completer-title': 'Giới thiệu về người hoàn thiện nội dung',
+                'completer-desc': '黄金福 chịu trách nhiệm hoàn thiện nội dung cho trang web, đảm bảo thông tin về Thẩm Kế Tân Thôn được trình bày chính xác, hấp dẫn và đầy đủ, tập trung vào lịch sử, mua sắm và check-in để mang đến trải nghiệm toàn diện cho người dùng.',
+                '裴孟南-title': 'Người thuyết trình',
+                'presenter-title': 'Giới thiệu về người thuyết trình',
+                'presenter-desc': '裴孟南 là người thuyết trình chính của dự án, chịu trách nhiệm giới thiệu tổng quan về Thẩm Kế Tân Thôn, bao gồm lịch sử, các hoạt động sáng tạo và trải nghiệm du lịch, nhằm truyền tải thông tin một cách sinh động và thuyết phục đến khán giả.',
+                'updating': 'Nội dung đang được cập nhật...',
+                'na-title': 'Các hoạt động có thể làm',
+                'activities-section-title': 'Các hoạt động có thể làm',
+                'shops-activity-title': 'Dạo các cửa hàng đặc trưng',
+                'shops-activity-desc': 'Từ từ bước vào từng cửa hàng, xem các sản phẩm thủ công, văn phòng phẩm sáng tạo, cây cảnh, đồ cổ điển.',
+                'coffee-activity-title': 'Uống cà phê / Ăn nhẹ nghỉ ngơi',
+                'coffee-activity-desc': 'Mệt mỏi thì vào quán cà phê hoặc cửa hàng ăn nhẹ, gọi một ly cà phê pha tay, ăn bánh ngọt, tận hưởng không khí văn hóa trẻ trung.',
+                'photo-activity-title': 'Chụp ảnh check-in',
+                'photo-activity-desc': 'Khu vực giữ lại nhiều kiến trúc ký túc xá cũ + thiết bị văn hóa sáng tạo, là điểm chụp ảnh phổ biến.',
+                'market-activity-title': 'Hoạt động chợ cuối tuần',
+                'market-activity-desc': 'Vào cuối tuần, trong ngõ hẻm có quầy hàng, mua sản phẩm thủ công, đồ ăn vặt, phụ kiện sáng tạo, có thể có biểu diễn đường phố.',
+                'gathering-activity-title': 'Phù hợp cho tụ họp bạn bè, chậm rãi',
+                'gathering-activity-desc': 'Không khí thoải mái, không vội vã, phù hợp hẹn bạn bè cùng đi dạo, trò chuyện, chụp ảnh, uống đồ.'
+            },
+            'zh': {
+                'site-title': '審計新村',
+                'nav-home': '首頁',
+                'nav-intro': '介紹',
+                'nav-market': '購物',
+                'nav-checkin': '打卡',
+                'nav-members': '成員',
+                'current-language': '繁體中文',
+                'language': '語言',
+                'hero-tagline': '台中旅遊',
+                'hero-title': '審計新村',
+                'hero-button': '成員',
+                'intro-section': 'A部分',
+                'intro-title': '歡迎來到審計新村',
+                'intro-p1': '歡迎來到審計新村',
+                'market-section': 'B部分',
+                'market-title': '創意街區',
+                'market-subtitle': '探索獨特商店',
+                'shop-title': '手工藝',
+                'shop-desc': '獨特手作空間',
+                'shop-tag': '藝術',
+                'cafe-desc': '熱門咖啡打卡點',
+                'cafe-tag': '咖啡館',
+                'marketplace-title': '週末市集',
+                'marketplace-desc': '假日熱鬧市集',
+                'marketplace-tag': '市集',
+                'checkin-section': 'C部分',
+                'checkin-title': '打卡熱點',
+                'checkin-p1': '適合拍照的創意空間',
+                'checkin-item1-title': '非常美麗',
+                'checkin-item1-desc': '日夜景色變化大',
+                'checkin-item2-title': '豐富多樣',
+                'checkin-item2-desc': '老磚與現代光影融合',
+                'checkin-item3-title': '有許多美麗的景色可以拍照打卡',
+                'checkin-item3-desc': '樓梯、窗戶、開放空間',
+                'tips-title': '實用資訊',
+                'hours-title': '開放時間',
+                'hours-desc': '區域：自由<br>商店：11:00 - 19:00',
+                'transport-title': '公車',
+                'transport-desc': '5、51路<br>從台中車站',
+                'address-title': '地址',
+                'address-desc': '台中市西區',
+                'map-title': '地圖',
+                'members-title': '團隊成員',
+                'members-subtitle': '一起探索審計新村',
+                '河文南-role': '頁面創建者',
+                '黄金福-role': '內容完成者',
+                '裴孟南-role': '演示者',
+                'na-role': '注意事項',
+                'team-intro-title': '關於我們',
+                'team-intro-p1': '4人團隊，介紹審計新村。',
+                'team-intro-p2': '分享歷史、建築、文化與體驗。',
+                'contact-title': '聯絡我們',
+                'back-home': '返回首頁',
+                'back': '返回',
+                'member': '成員',
+                '河文南-title': '頁面創建者',
+                'creator-title': '關於創建者',
+                'creator-desc': '由何文南創建，介紹審計新村。支援多語言與互動功能。',
+                '黄金福-title': '內容完成者',
+                'completer-title': '關於內容完成者',
+                'completer-desc': '黄金福負責完善網站內容，確保審計新村的資訊準確、有吸引力且完整，專注於歷史、購物和打卡，提供全面用戶體驗。',
+                '裴孟南-title': '演示者',
+                'presenter-title': '關於演示者',
+                'presenter-desc': '裴孟南是項目的主要演示者，負責介紹審計新村的概述，包括歷史、創意活動和旅行體驗，以生動且說服力的方式傳達資訊給觀眾。',
+                'updating': '內容更新中...',
+                'na-title': '可做活動',
+                'activities-section-title': '可做活動',
+                'shops-activity-title': '逛特色店',
+                'shops-activity-desc': '手作、文創、植栽、復古',
+                'coffee-activity-title': '喝咖啡／休息',
+                'coffee-activity-desc': '手沖咖啡、甜點、文青氛圍',
+                'photo-activity-title': '拍照打卡',
+                'photo-activity-desc': '老宿舍＋文創裝置',
+                'market-activity-title': '假日市集',
+                'market-activity-desc': '手作、小吃、街頭表演',
+                'gathering-activity-title': '朋友聚會',
+                'gathering-activity-desc': '輕鬆散步、聊天、拍照'
+            },
+            'my': {
+                'site-title': 'စစ်ဆေးရေးကျေးရွာ',
+                'nav-home': 'ပင်မစာမျက်နှာ',
+                'nav-intro': 'နိဒါန်း',
+                'nav-market': 'ဈေး',
+                'nav-checkin': 'ချက်အင်',
+                'nav-members': 'အဖွဲ့ဝင်များ',
+                'current-language': 'မြန်မာ',
+                'language': 'ဘာသာစကား',
+                'hero-tagline': 'တိုက်ချုံခရီး',
+                'hero-title': 'ရှင်ကျီနယူးဗီးလေ့ဂျ်',
+                'hero-button': 'အဖွဲ့ဝင်များ',
+                'intro-section': 'A အပိုင်း',
+                'intro-title': 'သမိုင်း & ပြန်လည်ရှင်သန်မှု',
+                'intro-p1': '၁၉၆၉ ခုနှစ်ရှိ အစိုးရနေအိမ်ဟောင်း၊ အုတ်နီရောင်ရှိ အဆောက်အဦး၊ ယခု တရုတ်ချုံးမြို့၏ ယဉ်ကျေးမှုဖန်တီးမှု သင်္ကေတ ဖြစ်လာခဲ့သည်။',
+                'intro-p2': 'ရှင်ကျီနယူးဗီးလေ့ဂျ် (審計新村) သည် ထိုင်ဝမ်ချုံး ပြည်နယ်အစိုးရ ဝန်ထမ်းများအတွက် နေအိမ်ဖြစ်ခဲ့သည်၊ ၁၉၆၉ တွင် တည်ဆောက်ခဲ့သည်။ နှစ်များစွာ ပစ်ချန်ထားခဲ့ပြီးနောက်၊ ထူးခြားသော ဆိုင်များ၊ ကော်ဖီဆိုင်များနှင့် အနုပညာ နေရာများဖြင့် ယဉ်ကျေးမှုဖန်တီးမှု နေရာ ဖြစ်လာခဲ့သည်။',
+                'market-section': 'B အပိုင်း',
+                'market-title': 'ဖန်တီးမှုလမ်း',
+                'market-subtitle': 'ရှင်ကျီနယူးဗီးလေ့ဂျ်တွင် ထူးခြားသော ဆိုင်များကို ရှာဖွေပါ။',
+                'shop-title': 'လက်မှုပစ္စည်း',
+                'shop-desc': 'ထူးခြားသော လက်မှုပစ္စည်းများဖြင့် နွေးထွေးသော ပြပွဲနေရာ။',
+                'shop-tag': 'အနုပညာ',
+                'cafe-desc': 'နာမည်ကြီး ကော်ဖီဆိုင်ချက်အင် နေရာ၊ ခေတ်မီ နေရာနှင့် အရည်အသွေး အချိုရည်များ။',
+                'cafe-tag': 'ကော်ဖီဆိုင်',
+                'marketplace-title': 'စနေနေ့ ဈေး',
+                'marketplace-desc': 'အပတ်စဉ်နောက်ဆုံးတွင် ကြွယ်ဝသော ဆိုင်များနှင့် ဒေသခံ ပစ္စည်းများဖြင့် တက်ကြွသည်။',
+                'marketplace-tag': 'ဈေး',
+                'checkin-section': 'C အပိုင်း',
+                'checkin-title': 'အသက်ရှင်နေရာ ထောင့်',
+                'checkin-p1': 'ရှင်ကျီနယူးဗီးလေ့ဂျ်သည် ဓာတ်ပုံရိုက်ကူးခြင်း နှစ်သက်သူများအတွက် အကောင်းဆုံး နေရာ ဖြစ်သည်၊ ထူးခြားသော အဆောက်အဦးနှင့် ဖန်တီးမှု နေရာ။',
+                'checkin-item1-title': 'နေ့နှင့် ည',
+                'checkin-item1-desc': 'မီးထွန်းလိုက်သည်နှင့် အလှ ပြောင်းလဲမှု ကြီးမားသည်၊ နှစ်မျိုး လုံးလုံး ကွဲပြားသော နေရာများ ဖန်တီးသည်။',
+                'checkin-item2-title': 'အဆောက်အဦး',
+                'checkin-item2-desc': 'ဟောင်းနွမ်း အုတ်နှင့် ခေတ်မီ အလင်းရောင် ရောနှောမှု သည် ထူးခြားသော အသက်ရှင်နေရာ ဖန်တီးသည်။',
+                'checkin-item3-title': 'ရိုက်ကူးထောင့်',
+                'checkin-item3-desc': 'ကြွေးကုန်း၊ ပြတင်း၊ ပွင့်လင်း နေရာများမှ ဖန်တီးမှု ရိုက်ကူးထောင့် များစွာ။',
+                'tips-title': 'လိုအပ်သော အချက်အလက်',
+                'hours-title': 'ဖွင့်ချိန်',
+                'hours-desc': 'နေရာ: လွတ်လပ်စွာ<br>ဆိုင်: ၁၁:၀၀ - ၁၉:၀၀',
+                'transport-title': 'ဘတ်စ်ကား',
+                'transport-desc': 'နံပါတ် ၅၊ ၅၁<br>တရုတ်ချုံး ဘူတာမှ',
+                'address-title': 'လိပ်စာ',
+                'address-desc': 'နောက်ခံ ခရိုင်၊ တရုတ်ချုံးမြို့၊ ထိုင်ဝမ်',
+                'map-title': 'နေရာ မြေပုံ',
+                'members-title': 'အဖွဲ့ အဖွဲ့ဝင်များ',
+                'members-subtitle': 'ရှင်ကျီနယူးဗီးလေ့ဂျ် အကြောင်း ရှာဖွေ မျှဝေပါ၊ တရုတ်ချုံး တွင် ယဉ်ကျေးမှု ဖန်တီးမှု နေရာ။',
+                '河文南-role': 'စာမျက်နှာ ဖန်တီးသူ',
+                '黄金福-role': 'အကြောင်းအရာ ပြီးဆုံးသူ',
+                '裴孟南-role': 'တင်ဆက်သူ',
+                'na-role': 'သတိပေးချက်များ',
+                'team-intro-title': 'အဖွဲ့ အဖွဲ့ဝင်များအကြောင်း',
+                'team-intro-p1': 'ကျွန်ုပ်တို့ အဖွဲ့တွင် အဖွဲ့ဝင် ၄ ဦး ရှိသည်၊ တစ်ဦးချင်း မတူညီသော အကြောင်းအရာ အပိုင်း တစ်ခုကို တာဝန်ယူ၍ ရှင်ကျီနယူးဗီးလေ့ဂျ် အကြောင်း အပြည့်အစုံ နိဒါန်း ပေးရန်။',
+                'team-intro-p2': 'အတူတကွ၊ ကျွန်ုပ်တို့ သမိုင်း၊ အဆောက်အဦး၊ ယဉ်ကျေးမှုနှင့် ခရီးသွား အတွေ့အကြုံ အကြောင်း ရှာဖွေ မျှဝေပါ။',
+                'contact-title': 'ကျွန်ုပ်တို့နှင့် ဆက်သွယ်ပါ',
+                'back-home': 'ပင်မစာမျက်နှာ ပြန်သွားပါ',
+                'back': 'ပြန်သွားပါ',
+                'member': 'အဖွဲ့ဝင်',
+                '河文南-title': 'စာမျက်နှာ ဖန်တီးသူ',
+                'creator-title': 'ဖန်တီးသူ နိဒါန်း',
+                'creator-desc': 'ဤ ဝက်ဘ်ဆိုက်ကို 何文南 မှ ဖန်တီးခဲ့သည်၊ ရှင်ကျီနယူးဗီးလေ့ဂျ် အကြောင်း နိဒါန်း ရည်ရွယ်ချက်ဖြင့်။ ဝက်ဘ်ဆိုက်သည် ဘာသာစကား မျိုးစုံ ပံ့ပိုး ပေးပြီး အပြန်အလှန် လုပ်ဆောင်ချက်များဖြင့် အသုံးပြုသူများအတွက် အကောင်းဆုံး အတွေ့အကြုံ ပေးသည်။',
+                '黄金福-title': 'အကြောင်းအရာ ပြီးဆုံးသူ',
+                'completer-title': 'အကြောင်းအရာ ပြီးဆုံးသူ နိဒါန်း',
+                'completer-desc': '黄金福 သည် ဝက်ဘ်ဆိုက်အတွက် အကြောင်းအရာ ပြီးဆုံး တာဝန်ယူသည်၊ ရှင်ကျီနယူးဗီးလေ့ဂျ် အချက်အလက်များကို မှန်ကန်စွာ၊ ဆွဲဆောင်မှုရှိစွာ နှင့် ပြည့်စုံစွာ တင်ပြရန် သေချာစေသည်၊ သမိုင်း၊ ဈေး နှင့် ချက်အင် ပေါ် အာရုံစိုက်ပြီး အသုံးပြုသူများအတွက် အပြည့်အစုံ အတွေ့အကြုံ ပေးသည်။',
+                '裴孟南-title': 'တင်ဆက်သူ',
+                'presenter-title': 'တင်ဆက်သူ နိဒါန်း',
+                'presenter-desc': '裴孟南 သည် ပရောဂျက်၏ အဓိက တင်ဆက်သူ ဖြစ်သည်၊ ရှင်ကျီနယူးဗီးလေ့ဂျ် အကြောင်း အထွေထွေ နိဒါန်း တာဝန်ယူသည်၊ သမိုင်း၊ ဖန်တီးမှု လှုပ်ရှားမှုများနှင့် ခရီးသွား အတွေ့အကြုံ အပါအဝင်၊ အချက်အလက်များကို အသက်ရှင်စွာ နှင့် ဆွဲဆောင်မှုရှိစွာ ပရိသတ်ထံ ပို့ဆောင်ရန် ရည်ရွယ်သည်။',
+                'updating': 'အကြောင်းအရာ အဆင်သင့်ဖြစ်နေပါပြီ...',
+                'na-title': 'လုပ်ဆောင်နိုင်သော လှုပ်ရှားမှုများ',
+                'activities-section-title': 'လုပ်ဆောင်နိုင်သော လှုပ်ရှားမှုများ',
+                'shops-activity-title': 'ထူးခြားသော ဆိုင်များကို လျှောက်ပါ။',
+                'shops-activity-desc': 'ဆိုင်တစ်ဆိုင်ချင်း ဖြည်းဖြည်း ဝင်ပါ၊ လက်မှုပစ္စည်း၊ ဖန်တီးမှု စာရေးကိရိယာ၊ အပင်များ၊ ရှေးဟောင်း ပစ္စည်းများကို ကြည့်ပါ။',
+                'coffee-activity-title': 'ကော်ဖီ သောက်ပါ / အဆာ စားပါ အနားယူပါ',
+                'coffee-activity-desc': 'ပင်ပန်းရင် ကော်ဖီဆိုင် သို့မဟုတ် အဆာ ဆိုင်ကို ဝင်ပါ၊ လက်ဖြင့် ချက်သော ကော်ဖီ တစ်ခွက် မှာပါ၊ ချိုချဉ်များ စားပါ၊ လူငယ်ယဉ်ကျေးမှု လေထု ခံစားပါ။',
+                'photo-activity-title': 'ဓာတ်ပုံ ရိုက်ပါ ချက်အင်',
+                'photo-activity-desc': 'နေရာ သည် ဟောင်းနွမ်း အဆောက်အဦး များစွာ ထိန်းသိမ်းထားပြီး + ယဉ်ကျေးမှု ဖန်တီးမှု ကိရိယာ၊ နာမည်ကြီး ဓာတ်ပုံ ရိုက်ကူးနေရာ ဖြစ်သည်။',
+                'market-activity-title': 'စနေနေ့ ဈေး လှုပ်ရှားမှု',
+                'market-activity-desc': 'အပတ်စဉ်နောက်ဆုံးတွင်၊ လမ်းကြားတွင် ဆိုင်များ ရှိသည်၊ လက်မှုပစ္စည်း၊ အဆာ၊ ဖန်တီးမှု ပစ္စည်းများ ဝယ်ပါ၊ လမ်းပေါ် ဖျော်ဖြေ ရှိနိုင်သည်။',
+                'gathering-activity-title': 'သူငယ်ချင်းများ စုဝေး အတွက် သင့်တော်သည်၊ ဖြည်းဖြည်း',
+                'gathering-activity-desc': 'လေထု သက်တောင့်သက်သာ၊ အလျင်မလွန်ပါ၊ သူငယ်ချင်းများနှင့် ချိန်းဆို လျှောက်ပါ၊ စကားပြော၊ ဓာတ်ပုံ ရိုက်၊ အချိုရည် သောက်ပါ။'
+            }
+        };
+        
+        function navigateTo(pageId) {
+            const current = document.getElementById(currentPage);
+            const target = document.getElementById(pageId);
+            if (!target) {
+                console.error('Page not found: ' + pageId);
+                return;
+            }
+            
+            current.classList.remove('active');
+            setTimeout(() => {
+                current.style.display = 'none';
+                target.style.display = 'block';
+                setTimeout(() => {
+                    target.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 10);
+            }, 300);
+            currentPage = pageId;
+        }
+        
+        function toggleSwap() { 
+            document.getElementById('checkin-container').classList.toggle('swapped'); 
+        }
+        
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuOverlay = document.getElementById('menuOverlay');
+            
+            mobileMenu.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+            
+            document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+        }
+        
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                document.getElementById('mobileMenu').classList.remove('active');
+                document.getElementById('menuOverlay').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+        
+        function toggleLanguageDropdown() {
+            document.getElementById('languageDropdown').classList.toggle('active');
+        }
+        
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updatePageLanguage();
+            document.getElementById('languageDropdown').classList.remove('active');
+            
+            if (lang === 'my') {
+                document.body.classList.add('myanmar-font');
+            } else {
+                document.body.classList.remove('myanmar-font');
+            }
+            
+            localStorage.setItem('preferred-language', lang);
+        }
+        
+        function updatePageLanguage() {
+            const elements = document.querySelectorAll('[data-i18n]');
+            
+            elements.forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[currentLanguage] && translations[currentLanguage][key]) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = translations[currentLanguage][key];
+                    } else {
+                        element.innerHTML = translations[currentLanguage][key];
+                    }
+                }
+            });
+            
+            const currentLangButton = document.querySelector('[data-i18n="current-language"]');
+            if (currentLangButton) {
+                currentLangButton.textContent = translations[currentLanguage]['current-language'];
+            }
+        }
+        
+        function handleSectionNavigation(sectionId) {
+            if (currentPage !== 'home') {
+                navigateTo('home');
+                setTimeout(() => {
+                    scrollToSection(sectionId);
+                }, 600);
+            } else {
+                scrollToSection(sectionId);
+            }
+            
+            if (window.innerWidth < 768) {
+                toggleMobileMenu();
+            }
+        }
+        
+        function scrollToSection(sectionId) {
+            const targetElement = document.getElementById(sectionId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            }
+        }
+        
+        // Ripple effect
+        document.addEventListener('click', function (e) {
+            const target = e.target.closest('.ripple-btn');
+            if (target) {
+                const circle = document.createElement('span');
+                const d = Math.max(target.clientWidth, target.clientHeight);
+                circle.style.width = circle.style.height = `${d}px`;
+                circle.style.left = `${e.clientX - target.getBoundingClientRect().left - d/2}px`;
+                circle.style.top = `${e.clientY - target.getBoundingClientRect().top - d/2}px`;
+                circle.classList.add('ripple');
+                const old = target.getElementsByClassName('ripple')[0];
+                if (old) old.remove();
+                target.appendChild(circle);
+            }
+        });
+        
+        // Close dropdown when click outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.language-selector')) {
+                document.getElementById('languageDropdown').classList.remove('active');
+            }
+        });
+        
+        // Overlay click to close menu
+        document.getElementById('menuOverlay').addEventListener('click', toggleMobileMenu);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => { 
+            const savedLanguage = localStorage.getItem('preferred-language');
+            if (savedLanguage) {
+                currentLanguage = savedLanguage;
+            }
+            
+            updatePageLanguage();
+            // Ensure home is active
+            navigateTo('home');
+        });
+    </script>
+</body>
+</html>
